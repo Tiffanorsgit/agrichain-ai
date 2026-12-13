@@ -115,7 +115,7 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(94,234,212,.1);color
     <div class="kicker reveal" style="justify-content:center">Mini project · 2026</div>
     <h1 class="reveal d1"><span>Agrichain AI</span></h1>
     <p class="lead reveal d2" style="max-width:780px;margin:0 auto">Intelligent farm-to-market supply chain management and price forecasting, in one AI-powered web app for farmers, buyers and retailers.</p>
-    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="#s2">Start presentation ↓</a><a class="btn" href="http://localhost:8000" target="_blank" rel="noopener">Open live demo ↗</a></div>
+    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="#s2">Start presentation ↓</a><a class="btn" href="https://agrichain-ai-m59u.onrender.com" target="_blank" rel="noopener">View the live product ↗</a></div>
   </div>
 </section>
 
@@ -178,9 +178,9 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(94,234,212,.1);color
   <div class="card wide" style="max-width:1280px">
     <div class="kicker reveal"><b>04</b>The product</div>
     <h2 class="reveal d1">A clean, modern dashboard for every role</h2>
-    <p class="reveal d1">Real screenshots of the running app. Pick a screen to preview it.</p>
+    <p class="reveal d1">Real screenshots of the running app. Pick a screen to preview it, or <a href="https://agrichain-ai-m59u.onrender.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">open the live product ↗</a>.</p>
     <div class="tour reveal d2">
-      <div class="shot"><div class="bar3"><i></i><i></i><i></i><span id="tour-url">localhost:8000/#dashboard</span></div><img id="tour-img" src="img/dashboard.jpg" alt="Agrichain AI dashboard"></div>
+      <div class="shot"><div class="bar3"><i></i><i></i><i></i><span id="tour-url">agrichain-ai-m59u.onrender.com/#dashboard</span></div><img id="tour-img" src="img/dashboard.jpg" alt="Agrichain AI dashboard"></div>
       <div class="thumbs" id="thumbs">
         <button class="on" data-img="dashboard" data-url="#dashboard"><span class="ic c-mint" data-i="trend"></span><span>Dashboard<small>Price, forecast, advice</small></span></button>
         <button data-img="chat" data-url="#chat"><span class="ic c-pink" data-i="sparkle"></span><span>Agri AI<small>Gemini chat, 3 languages</small></span></button>
@@ -367,7 +367,7 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(94,234,212,.1);color
       <tr><td>Traceability</td><td>SHA-256 hash chain in the database</td><td>Permissioned blockchain (Hyperledger Fabric) shared by all parties</td></tr>
       <tr><td>Sensors</td><td>Manual temperature entry</td><td>IoT sensors in trucks and cold storage over MQTT</td></tr>
       <tr><td>Login and alerts</td><td>ID only, in-app alerts</td><td>Phone OTP login, SMS / WhatsApp alerts, UPI payments</td></tr>
-      <tr><td>Hosting</td><td>Single server (localhost / Docker)</td><td>Kubernetes with autoscaling, CDN, monitoring</td></tr>
+      <tr><td>Hosting</td><td>Single server (Docker on Render)</td><td>Kubernetes with autoscaling, CDN, monitoring</td></tr>
     </table>
   </div>
 </section>
@@ -393,7 +393,7 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(94,234,212,.1);color
     <div class="kicker reveal" style="justify-content:center">Live demo</div>
     <h1 class="reveal d1"><span>Thank you</span></h1>
     <p class="lead reveal d2">Demo IDs: <code>farmer1</code> · <code>buyer1</code> · <code>seller1</code></p>
-    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="http://localhost:8000" target="_blank" rel="noopener">Open Agrichain AI ↗</a><a class="btn" href="#top" id="restart">Back to start ↑</a></div>
+    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="https://agrichain-ai-m59u.onrender.com" target="_blank" rel="noopener">View the live product ↗</a><a class="btn" href="#top" id="restart">Back to start ↑</a></div>
   </div>
 </section>
 
@@ -408,7 +408,7 @@ const tImg=document.getElementById('tour-img'),tUrl=document.getElementById('tou
 ['dashboard','chat','market','trace','login'].forEach(n=>{const i=new Image();i.src='img/'+n+'.jpg'});
 document.querySelectorAll('#thumbs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#thumbs button').forEach(x=>x.classList.toggle('on',x===b));
-  tImg.style.opacity=0;setTimeout(()=>{tImg.src='img/'+b.dataset.img+'.jpg';tUrl.textContent='localhost:8000/'+b.dataset.url;tImg.style.opacity=1},180)});
+  tImg.style.opacity=0;setTimeout(()=>{tImg.src='img/'+b.dataset.img+'.jpg';tUrl.textContent='agrichain-ai-m59u.onrender.com/'+b.dataset.url;tImg.style.opacity=1},180)});
 
 /* ---------- navigation ---------- */
 const secs=[...document.querySelectorAll('section')];

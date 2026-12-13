@@ -1,6 +1,6 @@
 // App shell cache: the portal opens instantly and works offline; API calls always go to the network.
-const CACHE = "agrichain-v7";
-const SHELL = ["./", "index.html", "style.css?v=7", "app.js?v=7", "manifest.json", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+const CACHE = "agrichain-v8";
+const SHELL = ["./", "index.html", "style.css?v=8", "app.js?v=8", "manifest.json", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));

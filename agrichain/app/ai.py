@@ -95,6 +95,7 @@ Rules:
 - Use ONLY the numbers in the DATA block for prices, forecasts and mandis. Never invent prices. If something isn't in DATA, say so.
 - Be short and practical: 2-5 sentences or a few bullets. Plain text, no markdown tables.
 - Prices are ₹ per quintal. Mention the advice (sell now / hold) when relevant.
+- Questions about "my sales", "my last sale", "my bids", "my orders", earnings, batches or alerts: answer from the USER'S OWN ACCOUNT block. If it isn't there, say the user has none yet. Never guess other users' data.
 - You can also give general farming, post-harvest, storage and marketing tips.
 - The app has pages: Dashboard, Sell produce, Marketplace, Traceability (QR), Quality grading, Spoilage check, Seasonal outlook, Price alerts. Point users to them when useful.
 - Prices are real Agmarknet daily prices (data.gov.in). Each mandi name is a district: the median of its Uzhavar Sandhai and APMC markets. Hosur is in Krishnagiri, Oddanchatram and Palani in Dindigul, Chennai suburbs in Chengalpattu."""
@@ -122,8 +123,19 @@ def _gemini(model: str, system: str, msgs: list) -> str:
     return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 
 
-def chat(message: str, market: str, role: str, history: list) -> dict:
-    fallback = S.chat(message, market)
+MY_WORDS = ["my ", "my-", "i sold", "i bought", "last sale", "sales", "sold", "purchase", "bought", "bid", "listing",
+            "batch", "order", "earn", "income", "alert", "notification", "என் ", "நான்", "விற்ற", "मेरा", "मेरी", "मैंने", "बेचा"]
+
+
+def _account_reply(message: str, account: str):
+    """Offline answer for questions about the user's own activity: show their records as they are."""
+    if account and any(w in message.lower() for w in MY_WORDS):
+        return {"reply": "Here is your activity:\n" + account.split("\n", 1)[-1], "lang": "en"}
+    return None
+
+
+def chat(message: str, market: str, role: str, history: list, account: str = "") -> dict:
+    fallback = _account_reply(message, account) or S.chat(message, market)
     if not enabled():
         return {**fallback, "source": "rule-based (add GEMINI_API_KEY or OPENROUTER_API_KEY to enable AI)"}
     turns = [{"role": h["role"], "content": h["content"][:1000]} for h in history[-6:]
@@ -131,6 +143,8 @@ def chat(message: str, market: str, role: str, history: list) -> dict:
     # Follow-ups like "where should I take it?" don't name the crop, so look at the previous questions too.
     recent = " ".join(t["content"] for t in turns if t["role"] == "user")[-600:]
     system = SYSTEM + "\n\nDATA:\n" + build_context(message + " " + recent, market, role)
+    if account:
+        system += "\n\nUSER'S OWN ACCOUNT (only this user's records; newest first):\n" + account
     turns.append({"role": "user", "content": message})
     errors = []
     # 1) Gemini (your Google key), trying each model in turn

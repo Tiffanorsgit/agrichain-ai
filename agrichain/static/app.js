@@ -454,10 +454,11 @@ async function publicTrace(code) {
 
 RENDER.chat = async () => {
   const st = await api("/api/ai-status");
-  const sugg = [["trend", "Should I sell tomato now or wait?"], ["pin", "Best mandi for onion from Salem?"], ["sparkle", "நாளை கோயம்பேடு தக்காளி விலை?"], ["sparkle", "कल सेलम में प्याज का भाव?"], ["thermo", "How do I store onions longer?"]];
+  const mine = ME?.role === "farmer" ? "What was my last sale?" : "What did I buy last, and are my bids pending?";
+  const sugg = [["coin", mine], ["trend", "Should I sell tomato now or wait?"], ["pin", "Best mandi for onion from Salem?"], ["sparkle", "நாளை மதுரை தக்காளி விலை?"], ["sparkle", "कल सेलम में प्याज का भाव?"], ["thermo", "How do I store onions longer?"]];
   $("#view").innerHTML = head("Agri AI", `${ic("sparkle")} Overview`, `<span class="pill ${st.enabled ? "c-green live" : "c-amber"}">${st.enabled ? "Online · " + esc(st.models[0]) : "Basic mode: add GEMINI_API_KEY"}</span>`) + `
     <div class="chatwrap anim"><div class="card chat-card">
-      <div class="chat-head"><span class="bot-av">${ic("sparkle")}</span><div><b>Agri</b><div class="muted small">Answers with live forecasts from our models · English, தமிழ், हिंदी</div></div></div>
+      <div class="chat-head"><span class="bot-av">${ic("sparkle")}</span><div><b>Agri</b><div class="muted small">Answers from live forecasts and your own sales, bids and batches · English, தமிழ், हिंदी</div></div></div>
       <div class="chat" id="c-log"></div>
       <div class="composer"><input id="c-in" placeholder="Ask about prices, where to sell, storage..." enterkeyhint="send"><button class="primary" id="c-go" aria-label="Send">${ic("send")}</button></div></div>
       <div class="card"><h3>Try asking</h3><div class="sub">Tap a question to send it</div><div class="chips">${sugg.map(([i, q]) => `<button>${ic(i)}${esc(q)}</button>`).join("")}</div>

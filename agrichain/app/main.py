@@ -251,15 +251,58 @@ class Chat(BaseModel):
     history: list[dict] = []
 
 
+def account_summary(con, uid: str, role: str) -> str:
+    """The signed-in user's own records (never anyone else's), so the assistant can answer 'what was my last sale?'."""
+    rs = lambda r: f"₹{r:,.0f}"
+    out = [f"Account: {uid} ({role})."]
+    if role == "farmer":
+        sales = rows(con.execute("SELECT * FROM batches WHERE farmer_id=? ORDER BY created DESC", (uid,)))
+        if sales:
+            total = sum(b["qty"] * b["price"] for b in sales)
+            out.append(f"Sales: {len(sales)} completed, {sum(b['qty'] for b in sales):g} qtl, {rs(total)} in total.")
+            out += [f"- Sale {b['code']} on {b['created'][:10]}: {b['qty']:g} qtl {b['crop']} grade {b['grade']} to {b['buyer_id']} "
+                    f"at {rs(b['price'])}/qtl = {rs(b['qty'] * b['price'])}" for b in sales[:8]]
+        else:
+            out.append("Sales: none yet.")
+        lst = rows(con.execute("""SELECT l.*, COUNT(b.id) AS nbids, MAX(b.price) AS top FROM listings l
+            LEFT JOIN bids b ON b.listing_id=l.id AND b.status='pending' WHERE l.farmer_id=? AND l.status='open'
+            GROUP BY l.id ORDER BY l.created DESC""", (uid,)))
+        out.append(f"Open listings: {len(lst)}." if lst else "Open listings: none.")
+        out += [f"- Listing #{l['id']} {l['qty']:g} qtl {l['crop']} at {l['market']}, min {rs(l['min_price'])}/qtl, "
+                f"{l['nbids']} pending bid(s)" + (f", best bid {rs(l['top'])}/qtl" if l["top"] else "") for l in lst[:8]]
+    else:
+        buys = rows(con.execute("SELECT * FROM batches WHERE buyer_id=? ORDER BY created DESC", (uid,)))
+        if buys:
+            out.append(f"Purchases: {len(buys)}, {rs(sum(b['qty'] * b['price'] for b in buys))} in total.")
+            out += [f"- Purchase {b['code']} on {b['created'][:10]}: {b['qty']:g} qtl {b['crop']} grade {b['grade']} from "
+                    f"{b['farmer_id']} at {rs(b['price'])}/qtl = {rs(b['qty'] * b['price'])}" for b in buys[:8]]
+        else:
+            out.append("Purchases: none yet.")
+        bids = rows(con.execute("""SELECT b.*, l.crop, l.qty, l.market FROM bids b JOIN listings l ON l.id=b.listing_id
+            WHERE b.bidder_id=? ORDER BY b.created DESC LIMIT 8""", (uid,)))
+        out += [f"- Bid #{b['id']} {rs(b['price'])}/qtl on {b['qty']:g} qtl {b['crop']} at {b['market']}: {b['status']}" for b in bids]
+    for b in rows(con.execute("SELECT code FROM batches WHERE farmer_id=? OR buyer_id=? ORDER BY created DESC LIMIT 5", (uid, uid))):
+        e = con.execute("SELECT stage, location, ts FROM events WHERE batch_code=? ORDER BY seq DESC LIMIT 1", (b["code"],)).fetchone()
+        if e:
+            out.append(f"Batch {b['code']} latest stage: {e['stage']} at {e['location']} ({e['ts'][:16]}).")
+    al = rows(con.execute("SELECT * FROM alerts WHERE user_id=? ORDER BY created DESC LIMIT 5", (uid,)))
+    out += [f"Price alert: {a['crop']} at {a['market']} {a['direction']} {rs(a['target'])}" + (" (triggered)" if a["fired"] else "")
+            for a in al]
+    nt = rows(con.execute("SELECT msg, ts FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 5", (uid,)))
+    out += [f"Notification {n['ts'][:16]}: {n['msg']}" for n in nt]
+    return "\n".join(out)
+
+
 @app.post("/api/chat")
 def chat(body: Chat, x_user_id: str | None = Header(None)):
-    role = "guest"
+    role, account = "guest", ""
     if x_user_id:
         with db() as con:
             u = con.execute("SELECT role FROM users WHERE id=?", (x_user_id,)).fetchone()
-            role = u["role"] if u else role
+            if u:
+                role, account = u["role"], account_summary(con, x_user_id, u["role"])
     market = body.market if body.market in S.MARKET_CODES else S.MARKET_NAMES[0]
-    return AI.chat(body.message, market, role, body.history)
+    return AI.chat(body.message, market, role, body.history, account)
 
 
 @app.get("/api/ai-status")

@@ -102,6 +102,9 @@ def prepare_real() -> pd.DataFrame:
         raw[c] = pd.to_numeric(raw[c], errors="coerce")
     raw = raw.dropna(subset=["Commodity", "Arrival_Date", "Modal_Price"])
     raw = raw[(raw.Arrival_Date >= REAL_FROM) & (raw.Modal_Price > 0)].drop_duplicates()
+    # unit fix: from 18 Jun to 7 Jul 2024 the whole feed reported ₹/kg instead of ₹/quintal (about 100x lower)
+    per_kg = raw.Modal_Price < raw.groupby("Commodity")["Modal_Price"].transform("median") / 20
+    raw.loc[per_kg, ["Min_Price", "Max_Price", "Modal_Price"]] *= 100
     # drop data-entry errors: prices more than 3x away from that day's state-wide median for the crop
     med = raw.groupby(["Commodity", "Arrival_Date"])["Modal_Price"].transform("median")
     raw = raw[(raw.Modal_Price <= med * 3) & (raw.Modal_Price >= med / 3)]

@@ -36,37 +36,37 @@
       "Linear Regression": {
         "1-day": {
           "MAE": 292.9,
-          "RMSE": 478.6,
-          "MAPE": 6.78
+          "RMSE": 477.9,
+          "MAPE": 6.77
         },
         "7-day": {
-          "MAE": 397.2,
-          "RMSE": 598.2,
+          "MAE": 397.6,
+          "RMSE": 597.1,
           "MAPE": 9.48
         }
       },
       "Random Forest": {
         "1-day": {
-          "MAE": 281.3,
-          "RMSE": 459.4,
-          "MAPE": 6.49
+          "MAE": 281.5,
+          "RMSE": 459.7,
+          "MAPE": 6.48
         },
         "7-day": {
-          "MAE": 398.1,
-          "RMSE": 603.1,
-          "MAPE": 9.37
+          "MAE": 401.5,
+          "RMSE": 607.6,
+          "MAPE": 9.43
         }
       },
       "Gradient Boosting": {
         "1-day": {
-          "MAE": 282.1,
-          "RMSE": 456.9,
-          "MAPE": 6.53
+          "MAE": 281.3,
+          "RMSE": 457.1,
+          "MAPE": 6.5
         },
         "7-day": {
-          "MAE": 396.8,
-          "RMSE": 601.7,
-          "MAPE": 9.41
+          "MAE": 397.5,
+          "RMSE": 603.9,
+          "MAPE": 9.42
         }
       }
     },
@@ -83,9 +83,9 @@
         "MAPE": 25.47
       },
       "Seasonal pattern": {
-        "MAE": 1348.9,
-        "RMSE": 1934.6,
-        "MAPE": 41.38
+        "MAE": 1379.8,
+        "RMSE": 1952.3,
+        "MAPE": 41.83
       }
     },
     "best": "No change (current price)",

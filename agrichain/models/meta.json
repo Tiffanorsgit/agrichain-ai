@@ -1,0 +1,19 @@
+{
+  "crops": {
+    "Banana": 0,
+    "Brinjal": 1,
+    "Onion": 2,
+    "Potato": 3,
+    "Tomato": 4
+  },
+  "markets": {
+    "Coimbatore": 0,
+    "Erode": 1,
+    "Hosur": 2,
+    "Koyambedu": 3,
+    "Madurai": 4,
+    "Oddanchatram": 5,
+    "Salem": 6,
+    "Trichy": 7
+  }
+}

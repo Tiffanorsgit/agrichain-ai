@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agrichain AI</title>
+<meta name="description" content="Farm-to-market supply chain and AI price forecasting">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agrichain">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<section id="login" class="login hidden">
+  <div class="brand">
+    <div class="logo"><b data-i="leaf"></b><span>Agrichain AI</span></div>
+    <div class="float-card"><div class="k">Tomato · Madurai</div><div class="v num">₹1,509<span class="up"> +6.0%</span></div><div class="k">best net price today</div></div>
+    <div>
+      <h1>Know what your harvest is worth <em>before you sell it.</em></h1>
+      <p>AI price forecasts, the best mandi after transport, direct buyers and tamper-proof traceability, in one portal for farmers, buyers and retailers.</p>
+      <div class="feats">
+        <div class="feat"><span class="fi" data-i="trend"></span><div><b>14-day forecasts</b><span>5.5% average error</span></div></div>
+        <div class="feat"><span class="fi" data-i="truck"></span><div><b>Best mandi</b><span>Net of transport cost</span></div></div>
+        <div class="feat"><span class="fi" data-i="link"></span><div><b>QR traceability</b><span>SHA-256 hash chain</span></div></div>
+        <div class="feat"><span class="fi" data-i="sparkle"></span><div><b>Agri AI</b><span>English, தமிழ், हिंदी</span></div></div>
+      </div>
+    </div>
+    <div class="brand-foot"><div><b class="num">71,800</b>price records</div><div><b>8</b>Tamil Nadu mandis</div><div><b>5</b>crops</div></div>
+  </div>
+  <div class="login-wrap"><div class="login-card">
+    <div class="logo"><b data-i="leaf"></b><span>Agrichain AI</span></div>
+    <h2>Welcome back</h2>
+    <p class="muted" style="margin:0">Sign in with your ID and choose how you use Agrichain.</p>
+    <label for="uid">Your ID</label>
+    <input id="uid" placeholder="farmer1" autocomplete="username" autocapitalize="none" autocorrect="off">
+    <label>I am a</label>
+    <div class="roles">
+      <button class="role" data-role="farmer"><i class="tick" data-i="check"></i><span data-i="plant"></span>Farmer<small>Sell produce</small></button>
+      <button class="role" data-role="buyer"><i class="tick" data-i="check"></i><span data-i="building"></span>Buyer<small>Wholesaler</small></button>
+      <button class="role" data-role="seller"><i class="tick" data-i="check"></i><span data-i="cart"></span>Seller<small>Retailer</small></button>
+    </div>
+    <div id="login-err" class="err"></div>
+    <button id="login-btn" class="primary wide">Continue <span data-i="arrow"></span></button>
+    <div class="demo"><span class="muted small" style="align-self:center">Try a demo:</span><button data-demo="farmer1:farmer">farmer1</button><button data-demo="buyer1:buyer">buyer1</button><button data-demo="seller1:seller">seller1</button></div>
+    <div class="divider">or</div>
+    <a href="#" id="public-trace" class="trace-link"><span class="fi" data-i="qr"></span><div><b>Verify a product batch</b><div class="muted small">Check a QR code's farm-to-shop history</div></div></a>
+    <p class="dim small" style="margin-top:18px">Prototype: no password needed. A new ID creates an account.</p>
+  </div></div>
+</section>
+
+<section id="public" class="public hidden"></section>
+
+<section id="app" class="hidden">
+  <aside class="side">
+    <div class="logo"><b data-i="leaf"></b><span>Agrichain AI</span></div>
+    <nav id="nav"></nav>
+    <div class="me-card"><span class="avatar" id="avatar2"></span><div class="who"><b id="me-name"></b><span class="muted small" id="me-role"></span></div><button class="ghost out" id="logout" aria-label="Sign out"><span data-i="logout"></span></button></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="logo"><b data-i="leaf"></b><span>Agrichain</span></div>
+      <div class="hello"><h2 id="hello"></h2><div id="today"></div></div>
+      <div class="search"><span data-i="search"></span><input id="q" placeholder="Search crops, mandis, pages" autocomplete="off"><kbd>/</kbd><div id="sres" class="sresults hidden"></div></div>
+      <div class="top-right">
+        <button id="bell" class="iconbtn bell" aria-label="Notifications"><span data-i="bell"></span><i id="bell-dot" class="dot hidden"></i></button>
+        <button id="me" class="iconbtn" aria-label="Account" style="width:auto;padding:4px 8px 4px 4px"><span class="avatar" id="avatar"></span><span data-i="chevron"></span></button>
+        <div id="notif" class="pop notif hidden"></div>
+        <div id="menu" class="pop menu hidden"></div>
+      </div>
+    </header>
+    <div id="view"></div>
+  </div>
+  <button class="fab" id="fab" aria-label="Ask Agri AI"><span data-i="sparkle"></span>Ask Agri AI</button>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="more-sheet" id="more"><div class="sheet" id="more-list"></div></div>
+</section>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="app.js?v=7"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

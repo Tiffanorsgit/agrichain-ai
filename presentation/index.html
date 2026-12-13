@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrichain AI · Presentation</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--panel:rgba(18,22,29,.72);--line:rgba(255,255,255,.08);--text:#eef1f6;--muted:#8e95a6;--mint:#5eead4;--amber:#fbbf24;--pink:#f472b6;--blue:#60a5fa;--red:#f87171;--violet:#a78bfa;--grad:linear-gradient(135deg,#5eead4 0%,#34d399 55%,#a3e635 100%);--ink:#04241d}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;display:block}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(8,10,14,.78) 100%)}
+section{position:relative;z-index:2;min-height:100vh;scroll-snap-align:start;display:flex;align-items:center;padding:80px 7vw}
+section.r{justify-content:flex-end}section.c{justify-content:center;text-align:center}
+section.c>div{padding:50px 40px;border-radius:40px;background:radial-gradient(ellipse at center,rgba(9,11,15,.84) 0%,rgba(9,11,15,.55) 55%,transparent 75%);text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 30px 60px -30px rgba(0,0,0,.8);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;padding:38px 42px;max-width:760px;width:100%}
+.wide{max-width:1180px}
+.kicker{font-family:"JetBrains Mono",monospace;color:var(--mint);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kicker b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--grad);color:var(--ink);font-size:12px;box-shadow:0 6px 16px -6px rgba(52,211,153,.7)}
+h1{font-size:clamp(44px,7vw,92px);line-height:1;margin:0 0 18px;font-weight:800;letter-spacing:-.045em}
+h1 span{background:linear-gradient(90deg,#5eead4,#34d399 45%,#a3e635);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(28px,3.6vw,46px);margin:0 0 14px;font-weight:800;letter-spacing:-.035em;line-height:1.12}
+h3{margin:0 0 6px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+p{color:var(--muted);line-height:1.7;margin:0 0 12px;font-size:16px}
+.lead{font-size:clamp(16px,1.6vw,20px);color:#c9ccd6}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;padding:20px;transform-style:preserve-3d;transition:transform .25s ease,border-color .25s}
+.tile:hover{border-color:rgba(94,234,212,.45)}
+.tile p{font-size:14px;margin:0}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;background:color-mix(in srgb,currentColor 14%,transparent);transform:translateZ(30px)}
+.ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c-mint{color:var(--mint)}.c-amber{color:var(--amber)}.c-pink{color:var(--pink)}.c-blue{color:var(--blue)}.c-red{color:var(--red)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:14px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:500;background:rgba(255,255,255,.03);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(94,234,212,.08)}
+.btn.p{background:var(--grad);color:var(--ink);border-color:transparent;font-weight:700;box-shadow:0 10px 28px -10px rgba(52,211,153,.8)}
+.stat{font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-.03em;color:var(--mint);line-height:1}
+.stat+small{color:var(--muted);font-size:13px;display:block;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--muted);font-weight:500;text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+tr.best td{color:var(--mint);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:170px 1fr 54px;gap:12px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:8px;background:var(--grad);transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar.dim i{background:rgba(255,255,255,.12)}
+.in .bar i{transform:scaleX(var(--w))}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.flow .tile{flex:1;min-width:150px}
+.arrow{align-self:center;color:var(--mint);font-size:22px}
+.layer{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:10px}
+.layer .tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;background:rgba(94,234,212,.07)}
+.chain{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 4px;perspective:900px}
+.block{min-width:210px;border-radius:16px;border:1px solid var(--line);background:rgba(16,19,26,.9);padding:16px;font-size:13px;transform:rotateY(-14deg);transition:transform .4s}
+.block:hover{transform:rotateY(0) translateZ(20px)}
+.mono{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);word-break:break-all}
+.cmp th:first-child,.cmp td:first-child{color:var(--text);font-weight:600;width:22%}
+.cmp td:nth-child(2){color:var(--muted)}.cmp td:nth-child(3){color:var(--mint)}
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps div{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px;color:#c9ccd6}
+.steps div::before{content:counter(s);width:30px;height:30px;border-radius:9px;background:var(--grad);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+code{font-family:"JetBrains Mono",monospace;background:rgba(94,234,212,.1);color:var(--mint);padding:2px 7px;border-radius:6px;font-size:.88em}
+.reveal{opacity:0;transform:translateY(40px) rotateX(8deg);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.in .reveal,.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
+.dots a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+.dots a.on{background:var(--grad);height:26px;border-radius:6px;box-shadow:0 0 12px rgba(94,234,212,.6)}
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--grad);z-index:6;width:0}
+.hud{position:fixed;left:22px;bottom:18px;z-index:5;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);display:flex;gap:16px;align-items:center}
+.hud kbd{border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--text)}
+.brand{position:fixed;left:22px;top:18px;z-index:5;display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.brand b{width:32px;height:32px;border-radius:10px;background:var(--grad);box-shadow:0 6px 18px -6px rgba(52,211,153,.7);display:grid;place-items:center}
+.brand b svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--amber);padding:6px 12px;margin-top:14px;background:rgba(251,191,36,.06);border-radius:0 10px 10px 0}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b0d12;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset}
+.shot .bar3{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.shot .bar3 i{width:10px;height:10px;border-radius:50%;background:#2a2f3a}.shot .bar3 i:first-child{background:#f87171}.shot .bar3 i:nth-child(2){background:#fbbf24}.shot .bar3 i:nth-child(3){background:#34d399}
+.shot .bar3 span{margin-left:10px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);padding:3px 12px;border-radius:7px}
+.shot img{display:block;width:100%;height:auto;max-height:calc(100vh - 420px);min-height:260px;object-fit:cover;object-position:top left;transition:opacity .35s}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;margin-top:18px;align-items:start}
+.thumbs{display:flex;flex-direction:column;gap:10px}
+.thumbs button{all:unset;cursor:pointer;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px;font-weight:600;transition:all .2s}
+.thumbs button small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.thumbs button .ic{margin:0;width:34px;height:34px;transform:none}
+.thumbs button:hover{border-color:rgba(94,234,212,.35)}
+.thumbs button.on{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.08);box-shadow:0 0 0 3px rgba(94,234,212,.08)}
+.phones{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.phone{width:200px;border-radius:34px;padding:8px;background:linear-gradient(160deg,#2a2f3a,#12151c);box-shadow:0 40px 70px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.08) inset}
+.phone img{display:block;width:100%;border-radius:27px}
+.phone.b{margin-top:44px}
+.mob{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:28px;align-items:center;margin-top:14px}
+@media (max-width:900px){.tour,.mob{grid-template-columns:1fr}.thumbs{flex-direction:row;flex-wrap:wrap}.thumbs button{flex:1;min-width:140px}.phone{width:150px}}
+@media (max-width:900px){.g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}.card{padding:26px}.bar{grid-template-columns:110px 1fr 46px}.dots,.hud{display:none}section{padding:80px 18px}.layer{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div class="progress" id="progress"></div>
+<div class="brand"><b><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg></b>Agrichain AI</div>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+<div class="hud"><span id="count">01 / 16</span><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>F</kbd> fullscreen</span></div>
+
+<!-- 1 Title -->
+<section class="c" data-title="Intro">
+  <div>
+    <div class="kicker reveal" style="justify-content:center">Mini project · 2026</div>
+    <h1 class="reveal d1"><span>Agrichain AI</span></h1>
+    <p class="lead reveal d2" style="max-width:780px;margin:0 auto">Intelligent farm-to-market supply chain management and price forecasting, in one AI-powered web app for farmers, buyers and retailers.</p>
+    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="#s2">Start presentation ↓</a><a class="btn" href="http://localhost:8000" target="_blank" rel="noopener">Open live demo ↗</a></div>
+  </div>
+</section>
+
+<!-- 2 Problem -->
+<section data-title="Problem">
+  <div class="card wide">
+    <div class="kicker reveal"><b>01</b>The problem</div>
+    <h2 class="reveal d1">Farmers grow the food, but don't control the price</h2>
+    <div class="grid g4" style="margin-top:22px">
+      <div class="tile reveal d1"><div class="ic c-amber" data-i="coin"></div><h3>Price uncertainty</h3><p>Mandi prices swing daily. Farmers sell without knowing if prices will rise or fall next week.</p></div>
+      <div class="tile reveal d2"><div class="ic c-pink" data-i="users"></div><h3>Middlemen</h3><p>Several layers of traders take a cut between the farm and the consumer.</p></div>
+      <div class="tile reveal d2"><div class="ic c-red" data-i="thermo"></div><h3>Spoilage</h3><p>Perishables like tomato and banana rot in transit with no early warning.</p></div>
+      <div class="tile reveal d3"><div class="ic c-blue" data-i="link"></div><h3>No traceability</h3><p>Buyers can't verify where produce came from or how it was handled.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Solution -->
+<section class="r" data-title="Solution">
+  <div class="card wide">
+    <div class="kicker reveal"><b>02</b>Our solution</div>
+    <h2 class="reveal d1">One portal, three roles, one connected chain</h2>
+    <p class="reveal d1">Login asks for an ID and a role. Each role gets its own tools, all sharing the same data and AI.</p>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="tile reveal d1"><div class="ic c-mint" data-i="plant"></div><h3>Farmer</h3><p>Sees forecasts and sell/hold advice, lists produce at an AI-suggested price, accepts bids, grades quality from a photo.</p></div>
+      <div class="tile reveal d2"><div class="ic c-amber" data-i="building"></div><h3>Buyer (wholesaler)</h3><p>Bids on listings, logs collection and transit with temperature readings, gets spoilage alerts.</p></div>
+      <div class="tile reveal d3"><div class="ic c-pink" data-i="cart"></div><h3>Seller (retailer)</h3><p>Receives batches, verifies the full journey by QR code, records the retail sale.</p></div>
+    </div>
+    <div class="flow reveal d3" style="margin-top:18px">
+      <div class="tile"><h3>Farm</h3><p>Harvest + grade</p></div><span class="arrow">→</span>
+      <div class="tile"><h3>Collection</h3><p>Weighing</p></div><span class="arrow">→</span>
+      <div class="tile"><h3>Wholesaler</h3><p>Transit + sensors</p></div><span class="arrow">→</span>
+      <div class="tile"><h3>Retailer</h3><p>Sale + QR</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Features -->
+<section data-title="Features">
+  <div class="card wide">
+    <div class="kicker reveal"><b>03</b>Features</div>
+    <h2 class="reveal d1">10 working modules</h2>
+    <div class="grid g5" style="margin-top:20px">
+      <div class="tile tilt reveal d1"><div class="ic c-mint" data-i="trend"></div><h3>Price forecast</h3><p>14-day forecast with a confidence band.</p></div>
+      <div class="tile tilt reveal d1"><div class="ic c-amber" data-i="check"></div><h3>Sell / hold advice</h3><p>Weighs price gains against storage losses.</p></div>
+      <div class="tile tilt reveal d1"><div class="ic c-pink" data-i="truck"></div><h3>Best mandi</h3><p>Ranks mandis by price minus transport cost.</p></div>
+      <div class="tile tilt reveal d2"><div class="ic c-blue" data-i="store"></div><h3>Marketplace</h3><p>Direct listings and bids, no middlemen.</p></div>
+      <div class="tile tilt reveal d2"><div class="ic c-mint" data-i="link"></div><h3>Traceability</h3><p>SHA-256 hash chain and QR verification.</p></div>
+      <div class="tile tilt reveal d2"><div class="ic c-red" data-i="thermo"></div><h3>Spoilage risk</h3><p>ML risk score and remaining shelf life.</p></div>
+      <div class="tile tilt reveal d3"><div class="ic c-blue" data-i="bars"></div><h3>Demand outlook</h3><p>3-month arrivals forecast per mandi.</p></div>
+      <div class="tile tilt reveal d3"><div class="ic c-amber" data-i="camera"></div><h3>Quality grading</h3><p>Photo to grade A, B or C.</p></div>
+      <div class="tile tilt reveal d3"><div class="ic c-pink" data-i="bell"></div><h3>Price alerts</h3><p>Warns before the target price is hit.</p></div>
+      <div class="tile tilt reveal d3"><div class="ic c-mint" data-i="sparkle"></div><h3>Agri AI chat</h3><p>LLM assistant in English, Tamil, Hindi.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UI tour -->
+<section data-title="The app">
+  <div class="card wide" style="max-width:1280px">
+    <div class="kicker reveal"><b>04</b>The product</div>
+    <h2 class="reveal d1">A clean, modern dashboard for every role</h2>
+    <p class="reveal d1">Real screenshots of the running app. Pick a screen to preview it.</p>
+    <div class="tour reveal d2">
+      <div class="shot"><div class="bar3"><i></i><i></i><i></i><span id="tour-url">localhost:8000/#dashboard</span></div><img id="tour-img" src="img/dashboard.jpg" alt="Agrichain AI dashboard"></div>
+      <div class="thumbs" id="thumbs">
+        <button class="on" data-img="dashboard" data-url="#dashboard"><span class="ic c-mint" data-i="trend"></span><span>Dashboard<small>Price, forecast, advice</small></span></button>
+        <button data-img="chat" data-url="#chat"><span class="ic c-pink" data-i="sparkle"></span><span>Agri AI<small>Gemini chat, 3 languages</small></span></button>
+        <button data-img="market" data-url="#market"><span class="ic c-blue" data-i="store"></span><span>Marketplace<small>Buyers bid directly</small></span></button>
+        <button data-img="trace" data-url="#batches"><span class="ic c-amber" data-i="link"></span><span>Traceability<small>Timeline and QR code</small></span></button>
+        <button data-img="login" data-url=""><span class="ic c-mint" data-i="users"></span><span>Sign in<small>ID + role, one-click demo</small></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Architecture -->
+<section class="r" data-title="Architecture">
+  <div class="card wide">
+    <div class="kicker reveal"><b>05</b>Architecture</div>
+    <h2 class="reveal d1">How the system is built</h2>
+    <div class="layer reveal d1"><span class="tag">Client</span><div class="chips"><span class="chip">Progressive web app (installable on iOS / Android)</span><span class="chip">HTML · CSS · JavaScript</span><span class="chip">Chart.js</span><span class="chip">QR code</span><span class="chip">Service worker</span></div></div>
+    <div class="layer reveal d1"><span class="tag">API</span><div class="chips"><span class="chip">FastAPI (Python)</span><span class="chip">ID + role login</span><span class="chip">Marketplace</span><span class="chip">Traceability</span><span class="chip">Alerts and notifications</span></div></div>
+    <div class="layer reveal d2"><span class="tag">ML services</span><div class="chips"><span class="chip">Price forecast</span><span class="chip">Advice engine</span><span class="chip">Mandi ranking</span><span class="chip">Demand forecast</span><span class="chip">Spoilage classifier</span><span class="chip">Image grading</span></div></div>
+    <div class="layer reveal d2"><span class="tag">AI</span><div class="chips"><span class="chip">Google Gemini 3.5 Flash</span><span class="chip">OpenRouter backup</span><span class="chip">Grounded on live model output</span><span class="chip">Rule-based fallback</span></div></div>
+    <div class="layer reveal d3"><span class="tag">Data</span><div class="chips"><span class="chip">SQLite (users, listings, bids, batches, events)</span><span class="chip">Mandi price dataset (CSV)</span><span class="chip">Trained models (joblib)</span></div></div>
+  </div>
+</section>
+
+<!-- 6 Data -->
+<section data-title="Data">
+  <div class="card wide">
+    <div class="kicker reveal"><b>06</b>Data and features</div>
+    <h2 class="reveal d1">The dataset behind the forecasts</h2>
+    <div class="grid g4" style="margin:18px 0">
+      <div class="tile reveal d1"><div class="stat" data-count="71800">0</div><small>daily price records</small></div>
+      <div class="tile reveal d1"><div class="stat" data-count="5">0</div><small>crops: tomato, onion, potato, brinjal, banana</small></div>
+      <div class="tile reveal d2"><div class="stat" data-count="8">0</div><small>Tamil Nadu mandis</small></div>
+      <div class="tile reveal d2"><div class="stat">5 yrs</div><small>Jan 2022 to Nov 2026</small></div>
+    </div>
+    <div class="grid g2">
+      <div class="reveal d2"><h3>Format</h3><p>Same columns as Agmarknet (Government of India): market, commodity, date, min / max / modal price, arrivals. The current data is simulated with real-world patterns: seasons, monsoon supply shocks, festival demand, sudden price spikes and market premiums. A real Agmarknet export can be dropped in and retrained with one command.</p></div>
+      <div class="reveal d3"><h3>Engineered features</h3><div class="chips"><span class="chip">Lags: 2, 3, 7, 14, 30 days</span><span class="chip">7 and 30-day rolling mean</span><span class="chip">Day-of-year sin / cos</span><span class="chip">Weekday</span><span class="chip">Crop + mandi codes</span></div>
+      <p style="margin-top:12px">The target is the log price change from yesterday, so one model works across crops with very different price levels. The test set is the last 120 days, held out by time (no leakage).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Price model -->
+<section class="r" data-title="Price model">
+  <div class="card wide">
+    <div class="kicker reveal"><b>07</b>Price forecasting</div>
+    <h2 class="reveal d1">5 models compared: Gradient Boosting wins</h2>
+    <div class="grid g2" style="margin-top:16px;align-items:start">
+      <div class="reveal d1">
+        <h3>7-day forecast error (MAPE, lower is better)</h3>
+        <div class="bars">
+          <div class="bar dim"><span>Moving average (7d)</span><i style="--w:1"></i><b>6.41%</b></div>
+          <div class="bar dim"><span>Naive (yesterday)</span><i style="--w:.905"></i><b>5.80%</b></div>
+          <div class="bar dim"><span>Linear Regression</span><i style="--w:.877"></i><b>5.62%</b></div>
+          <div class="bar dim"><span>Random Forest</span><i style="--w:.856"></i><b>5.49%</b></div>
+          <div class="bar"><span>Gradient Boosting</span><i style="--w:.855"></i><b class="c-mint">5.48%</b></div>
+        </div>
+        <p style="margin-top:14px">7-day accuracy is about <b class="c-mint">94.5%</b>, and the 1-day error is just 3.1%.</p>
+      </div>
+      <div class="reveal d2">
+        <table><tr><th>Model</th><th>1-day MAE</th><th>7-day MAE</th><th>7-day RMSE</th></tr>
+          <tr><td>Naive</td><td>₹83.3</td><td>₹155.3</td><td>₹210.5</td></tr>
+          <tr><td>Moving avg</td><td>₹130.3</td><td>₹171.0</td><td>₹229.6</td></tr>
+          <tr><td>Linear Reg.</td><td>₹83.0</td><td>₹150.3</td><td>₹204.4</td></tr>
+          <tr><td>Random Forest</td><td>₹83.3</td><td>₹148.1</td><td>₹200.9</td></tr>
+          <tr class="best"><td>Gradient Boosting</td><td>₹83.3</td><td>₹147.3</td><td>₹198.3</td></tr></table>
+        <p style="margin-top:12px">Multi-step forecasts are recursive: each predicted day feeds the next. The confidence band widens with √days.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Other models -->
+<section data-title="Other models">
+  <div class="card wide">
+    <div class="kicker reveal"><b>08</b>Decision models</div>
+    <h2 class="reveal d1">From forecasts to decisions</h2>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="tile reveal d1"><div class="ic c-amber" data-i="check"></div><h3>Sell / hold advice</h3><p>For each future day: <code>value = forecast × (1 − daily loss × days)</code>. Daily storage loss is 2% for tomato and 0.2% for onion. It recommends the best day only if the gain is above 1%.</p></div>
+      <div class="tile reveal d1"><div class="ic c-pink" data-i="truck"></div><h3>Best mandi ranking</h3><p><code>net = forecast price on arrival − (₹30 + ₹0.45 × km)</code> per quintal. Road distance is haversine distance × 1.25.</p></div>
+      <div class="tile reveal d2"><div class="ic c-red" data-i="thermo"></div><h3>Spoilage classifier</h3><p>Gradient Boosting on crop, temperature, humidity and hours, trained on 20,000 samples labelled by the Q10 shelf-life rule. <b class="c-mint">95.1% accuracy · F1 0.94 · ROC-AUC 0.99</b></p></div>
+      <div class="tile reveal d2"><div class="ic c-blue" data-i="bars"></div><h3>Demand forecasting</h3><p>Gradient Boosting on monthly arrivals (lags 1, 2, 3, 12 + month). MAPE <b class="c-mint">6.57%</b> vs 6.71% for "same as last year". Falling supply signals rising prices.</p></div>
+      <div class="tile reveal d3"><div class="ic c-mint" data-i="camera"></div><h3>Quality grading</h3><p>Image analysis in HSV colour space: ripe-colour match (50%), dark defect area (30%) and uniformity (20%) give a 0–100 score, then grade A, B or C.</p></div>
+      <div class="tile reveal d3"><div class="ic c-amber" data-i="bell"></div><h3>Smart alerts</h3><p>Alerts check today's price and the 7-day forecast, so users are warned before the target price is reached, not after.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 AI -->
+<section class="r" data-title="AI assistant">
+  <div class="card wide">
+    <div class="kicker reveal"><b>09</b>Agri AI assistant</div>
+    <h2 class="reveal d1">An LLM that answers with our numbers</h2>
+    <div class="grid g2" style="margin-top:16px;align-items:start">
+      <div class="steps reveal d1">
+        <div>The user asks in English, Tamil or Hindi: "Should I sell tomato now?"</div>
+        <div>The app detects the language, crop, mandi and time ("tomorrow", "நாளை", "कल").</div>
+        <div>It pulls live data: 14-day forecast, advice, top 3 mandis and the supply outlook.</div>
+        <div>That data goes into the prompt, with rules: answer in the user's language and never invent prices.</div>
+        <div>The request goes to Google Gemini with "minimal" thinking, since the facts are already supplied, so replies take seconds. If a model is busy, the next one is tried.</div>
+        <div>OpenRouter free models are an optional backup. If every model fails, a rule-based bot still answers.</div>
+      </div>
+      <div class="reveal d2">
+        <h3>Google Gemini models (in fallback order)</h3>
+        <table><tr><th>#</th><th>Model</th><th>Why</th></tr>
+          <tr class="best"><td>1</td><td>gemini-3.5-flash</td><td>Best Tamil and Hindi, about 2 to 4 s per reply</td></tr>
+          <tr><td>2</td><td>gemini-3.1-flash-lite</td><td>Lightweight and fast fallback</td></tr>
+          <tr><td>3</td><td>gemini-3.8-flash</td><td>Newest Flash, used when available</td></tr>
+          <tr><td>4</td><td>gemini-flash-latest</td><td>Always points to Google's current Flash</td></tr></table>
+        <p style="margin-top:10px;font-size:14px">Optional backup: OpenRouter free models (ERNIE 5.5 Flash, Gemma 4, Nemotron).</p>
+        <p class="note">This is retrieval-augmented generation on structured data: Gemini explains, and our ML models supply the numbers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Traceability -->
+<section data-title="Traceability">
+  <div class="card wide">
+    <div class="kicker reveal"><b>10</b>Traceability</div>
+    <h2 class="reveal d1">A tamper-evident hash chain for every batch</h2>
+    <p class="reveal d1">When a farmer accepts a bid, a batch is created. Each handoff is a block whose hash covers the previous hash, so editing any past step breaks every hash after it.</p>
+    <div class="chain reveal d2">
+      <div class="block"><b class="c-mint">#1 Farm</b><div class="muted">Salem · farmer1 · Grade A</div><div class="mono">prev 0000…0000<br>hash 9f2c…41ab</div></div>
+      <div class="block"><b class="c-mint">#2 Collection</b><div>Salem · 24°C / 85%</div><div class="mono">prev 9f2c…41ab<br>hash 3e7d…c902</div></div>
+      <div class="block"><b class="c-amber">#3 In transit</b><div>NH44 · 33°C → risk alert</div><div class="mono">prev 3e7d…c902<br>hash b81a…77f0</div></div>
+      <div class="block"><b class="c-mint">#4 Retailer</b><div>Chennai · seller1</div><div class="mono">prev b81a…77f0<br>hash 0c45…e3d1</div></div>
+    </div>
+    <div class="grid g3 reveal d3" style="margin-top:16px">
+      <div><h3>Hash</h3><p><code>SHA-256(prev_hash, batch, step, stage, place, actor, temp, humidity, time)</code></p></div>
+      <div><h3>Verify</h3><p>The server recomputes every hash. A QR code opens a public page showing "Hash chain verified".</p></div>
+      <div><h3>Sensors</h3><p>Temperature logged at any step runs the spoilage model and notifies everyone in the chain.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tech stack -->
+<section class="r" data-title="Tech stack">
+  <div class="card">
+    <div class="kicker reveal"><b>11</b>Tech stack</div>
+    <h2 class="reveal d1">Built with</h2>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="reveal d1"><h3>Backend and ML</h3><div class="chips"><span class="chip">Python 3.11</span><span class="chip">FastAPI</span><span class="chip">Uvicorn</span><span class="chip">scikit-learn</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">Pillow</span><span class="chip">SQLite</span><span class="chip">joblib</span></div></div>
+      <div class="reveal d2"><h3>Frontend</h3><div class="chips"><span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">Vanilla JavaScript</span><span class="chip">Chart.js</span><span class="chip">QRCode.js</span><span class="chip">PWA manifest</span><span class="chip">Service worker</span></div></div>
+      <div class="reveal d2"><h3>AI</h3><div class="chips"><span class="chip">Google Gemini API</span><span class="chip">OpenRouter (backup)</span><span class="chip">Prompt grounding</span></div></div>
+      <div class="reveal d3"><h3>Deployment-ready</h3><div class="chips"><span class="chip">Docker</span><span class="chip">Hugging Face Spaces</span><span class="chip">Render</span><span class="chip">.env secrets</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Mobile -->
+<section data-title="Mobile">
+  <div class="card wide">
+    <div class="kicker reveal"><b>12</b>Mobile first</div>
+    <h2 class="reveal d1">Works like a native phone app</h2>
+    <div class="mob">
+      <div class="grid g2">
+        <div class="tile reveal d1"><div class="ic c-mint" data-i="phone"></div><h3>Add to Home Screen</h3><p>Opens full-screen with its own icon and splash colour, like a native app.</p></div>
+        <div class="tile reveal d1"><div class="ic c-amber" data-i="menu"></div><h3>Floating tab bar</h3><p>Glass bottom navigation with a slide-up "More" sheet, safe-area aware for the notch.</p></div>
+        <div class="tile reveal d2"><div class="ic c-pink" data-i="wifi"></div><h3>Offline shell</h3><p>A service worker caches the app so it opens even with a weak connection.</p></div>
+        <div class="tile reveal d2"><div class="ic c-blue" data-i="camera"></div><h3>Camera upload</h3><p>Grade produce straight from the phone camera.</p></div>
+      </div>
+      <div class="phones reveal d3">
+        <div class="phone"><img src="img/mobile.jpg" alt="Dashboard on a phone"></div>
+        <div class="phone b"><img src="img/mobile-chat.jpg" alt="Agri AI chat on a phone"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Scale -->
+<section class="r" data-title="At scale">
+  <div class="card wide">
+    <div class="kicker reveal"><b>13</b>Scaling up</div>
+    <h2 class="reveal d1">From prototype to a statewide platform</h2>
+    <table class="cmp reveal d2" style="margin-top:10px">
+      <tr><th>Area</th><th>Now (prototype)</th><th>At scale</th></tr>
+      <tr><td>Data</td><td>Simulated, Agmarknet format</td><td>Daily automated ingest from the Agmarknet / data.gov.in APIs + weather (IMD) + fuel prices</td></tr>
+      <tr><td>Database</td><td>SQLite file</td><td>PostgreSQL + TimescaleDB for time series, Redis cache</td></tr>
+      <tr><td>Price model</td><td>Gradient Boosting, 5 crops × 8 mandis</td><td>LightGBM / Temporal Fusion Transformer for 300+ crops across 3,000+ mandis, retrained nightly (Airflow + MLflow)</td></tr>
+      <tr><td>AI chat</td><td>Gemini free tier, OpenRouter backup</td><td>Paid Gemini tier or Vertex AI with an SLA, voice input in local languages</td></tr>
+      <tr><td>Quality</td><td>Colour and defect analysis</td><td>MobileNet / EfficientNet CNN trained on labelled produce photos</td></tr>
+      <tr><td>Traceability</td><td>SHA-256 hash chain in the database</td><td>Permissioned blockchain (Hyperledger Fabric) shared by all parties</td></tr>
+      <tr><td>Sensors</td><td>Manual temperature entry</td><td>IoT sensors in trucks and cold storage over MQTT</td></tr>
+      <tr><td>Login and alerts</td><td>ID only, in-app alerts</td><td>Phone OTP login, SMS / WhatsApp alerts, UPI payments</td></tr>
+      <tr><td>Hosting</td><td>Single server (localhost / Docker)</td><td>Kubernetes with autoscaling, CDN, monitoring</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 14 Limits -->
+<section data-title="Limitations">
+  <div class="card">
+    <div class="kicker reveal"><b>14</b>Honest limitations</div>
+    <h2 class="reveal d1">What we'd improve next</h2>
+    <div class="steps reveal d2" style="margin-top:12px">
+      <div>Train on real Agmarknet history instead of simulated data.</div>
+      <div>Replace the colour-based grader with a trained CNN.</div>
+      <div>Add phone OTP login (the prototype uses ID only).</div>
+      <div>The free Gemini tier has daily limits and can be busy at peak times.</div>
+      <div>Add weather and rainfall as forecast features.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 End -->
+<section class="c" data-title="Thank you">
+  <div>
+    <div class="kicker reveal" style="justify-content:center">Live demo</div>
+    <h1 class="reveal d1"><span>Thank you</span></h1>
+    <p class="lead reveal d2">Demo IDs: <code>farmer1</code> · <code>buyer1</code> · <code>seller1</code></p>
+    <div class="btns reveal d3" style="justify-content:center"><a class="btn p" href="http://localhost:8000" target="_blank" rel="noopener">Open Agrichain AI ↗</a><a class="btn" href="#top" id="restart">Back to start ↑</a></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- icons ---------- */
+const P={coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1M12 6v2m0 8v2"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-5-6.7"/>',thermo:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',plant:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/>',trend:'<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',check:'<path d="M20 6 9 17l-5-5"/>',truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6l-3.7-4.8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',store:'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"/>',bars:'<path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/>',sparkle:'<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',wifi:'<path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 20 0M12 20h.01"/>'};
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${P[e.dataset.i]||''}</svg>`);
+
+/* ---------- UI tour ---------- */
+const tImg=document.getElementById('tour-img'),tUrl=document.getElementById('tour-url');
+['dashboard','chat','market','trace','login'].forEach(n=>{const i=new Image();i.src='img/'+n+'.jpg'});
+document.querySelectorAll('#thumbs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#thumbs button').forEach(x=>x.classList.toggle('on',x===b));
+  tImg.style.opacity=0;setTimeout(()=>{tImg.src='img/'+b.dataset.img+'.jpg';tUrl.textContent='localhost:8000/'+b.dataset.url;tImg.style.opacity=1},180)});
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('section')];
+secs.forEach((s,i)=>s.id='s'+(i+1));
+document.getElementById('dots').innerHTML=secs.map((s,i)=>`<a href="#s${i+1}" title="${s.dataset.title}" aria-label="${s.dataset.title}"></a>`).join('');
+const dots=[...document.querySelectorAll('.dots a')];
+let cur=0;
+const go=i=>{cur=Math.max(0,Math.min(secs.length-1,i));secs[cur].scrollIntoView({behavior:'smooth'})};
+addEventListener('keydown',e=>{
+  if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(secs.length-1)}
+  else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+});
+document.getElementById('restart').onclick=e=>{e.preventDefault();go(0)};
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(en.isIntersecting){en.target.classList.add('in');
+    const i=secs.indexOf(en.target);if(en.intersectionRatio>.5){cur=i;dots.forEach((d,k)=>d.classList.toggle('on',k===i));document.getElementById('count').textContent=String(i+1).padStart(2,'0')+' / '+secs.length}
+    en.target.querySelectorAll('[data-count]').forEach(c=>{if(c.dataset.done)return;c.dataset.done=1;const t=+c.dataset.count,t0=performance.now();
+      const step=n=>{const p=Math.min(1,(n-t0)/1400),v=Math.round(t*(1-Math.pow(1-p,3)));c.textContent=v.toLocaleString('en-IN');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+}),{threshold:[.2,.55]});
+secs.forEach(s=>io.observe(s));
+
+/* ---------- 3D tilt on cards ---------- */
+document.querySelectorAll('.tile').forEach(t=>{
+  t.addEventListener('mousemove',e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    t.style.transform=`perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(8px)`});
+  t.addEventListener('mouseleave',()=>t.style.transform='');
+});
+
+/* ---------- Three.js scene: a living crop field with a glowing farm-to-market route ---------- */
+(function(){
+  if(!window.THREE)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas=document.getElementById('bg');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x0b0d12);
+  scene.fog=new THREE.Fog(0x0b0d12,22,70);
+  const camera=new THREE.PerspectiveCamera(55,1,.1,200);
+  scene.add(new THREE.AmbientLight(0x8899aa,.55));
+  const sun=new THREE.DirectionalLight(0x5eead4,1.1);sun.position.set(10,20,8);scene.add(sun);
+  const warm=new THREE.PointLight(0xfbbf24,1.4,40);warm.position.set(-8,6,-4);scene.add(warm);
+
+  // crop field: instanced stalks on a wavy grid
+  const N=70,S=0.75,count=N*N;
+  const geo=new THREE.ConeGeometry(.09,1,5);geo.translate(0,.5,0);
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,metalness:.1,vertexColors:false});
+  const field=new THREE.InstancedMesh(geo,mat,count);
+  const dummy=new THREE.Object3D(),base=[],col=new THREE.Color();
+  const cA=new THREE.Color(0x5eead4),cB=new THREE.Color(0x1f6b5a),cC=new THREE.Color(0xfbbf24);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const k=i*N+j,x=(i-N/2)*S+(Math.random()-.5)*.3,z=(j-N/2)*S+(Math.random()-.5)*.3,h=.5+Math.random()*1.1;
+    base.push({x,z,h,p:Math.random()*6.28});
+    col.copy(cB).lerp(cA,Math.random()*.8);if(Math.random()<.04)col.copy(cC);
+    field.setColorAt(k,col);
+  }
+  field.instanceColor.needsUpdate=true;scene.add(field);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x14151c,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.02;scene.add(ground);
+
+  // supply chain route
+  const pts=[[-20,2.2,8],[-10,3.2,-2],[0,4.5,4],[10,3.4,-4],[20,2.6,6]].map(p=>new THREE.Vector3(...p));
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,200,.06,8,false),new THREE.MeshBasicMaterial({color:0x5eead4,transparent:true,opacity:.55}));
+  scene.add(tube);
+  const hubCol=[0x5eead4,0xfbbf24,0x60a5fa,0xf472b6,0x5eead4],hubs=[];
+  pts.forEach((p,i)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:hubCol[i],emissive:hubCol[i],emissiveIntensity:.35,flatShading:true}));
+    m.position.copy(p);scene.add(m);hubs.push(m);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.025,8,48),new THREE.MeshBasicMaterial({color:hubCol[i],transparent:true,opacity:.5}));
+    ring.position.copy(p);ring.rotation.x=Math.PI/2;scene.add(ring);hubs.push(ring)});
+  // packets flowing along the route
+  const PK=40,pk=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xffffff}),PK);
+  const off=[...Array(PK)].map((_,i)=>i/PK);scene.add(pk);
+  // floating data particles
+  const pg=new THREE.BufferGeometry(),P2=900,pos=new Float32Array(P2*3);
+  for(let i=0;i<P2;i++){pos[i*3]=(Math.random()-.5)*80;pos[i*3+1]=Math.random()*18+1;pos[i*3+2]=(Math.random()-.5)*80}
+  pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x5eead4,size:.06,transparent:true,opacity:.6}));scene.add(stars);
+
+  const resize=()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+  addEventListener('resize',resize);resize();
+  let mx=0,my=0;addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  const camPos=new THREE.Vector3(),look=new THREE.Vector3(),tgtPos=new THREE.Vector3(),tgtLook=new THREE.Vector3();
+  let first=true;
+  const clock=new THREE.Clock();
+  function frame(){
+    const t=clock.getElapsedTime();
+    const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
+    document.getElementById('progress').style.width=(p*100)+'%';
+    // camera flies over the field and along the route as you scroll
+    const a=p*Math.PI*2.2+.6,R=17-Math.sin(p*Math.PI)*6,h=6+Math.sin(p*Math.PI*3)*2.5+p*3;
+    tgtPos.set(Math.cos(a)*R+mx*2,h-my*1.5,Math.sin(a)*R);
+    const lp=curve.getPointAt(Math.min(.999,p));tgtLook.set(lp.x*.5,1.5,lp.z*.5);
+    if(first){camPos.copy(tgtPos);look.copy(tgtLook);first=false}
+    camPos.lerp(tgtPos,.05);look.lerp(tgtLook,.05);camera.position.copy(camPos);camera.lookAt(look);
+    // wind through the field
+    const w=reduce?0:1;
+    for(let k=0;k<count;k++){const b=base[k];
+      const sway=Math.sin(t*1.6+b.x*.35+b.p)*.18*w,wave=Math.sin(b.x*.25+t*.8)*Math.cos(b.z*.25+t*.6)*.25*w;
+      dummy.position.set(b.x,0,b.z);dummy.rotation.set(sway,0,sway*.6);dummy.scale.set(1,b.h+wave,1);dummy.updateMatrix();field.setMatrixAt(k,dummy.matrix)}
+    field.instanceMatrix.needsUpdate=true;
+    for(let i=0;i<PK;i++){const u=(off[i]+t*.05*w)%1,q=curve.getPointAt(u);dummy.position.copy(q);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1+Math.sin(t*4+i)*.3);dummy.updateMatrix();pk.setMatrixAt(i,dummy.matrix)}
+    pk.instanceMatrix.needsUpdate=true;
+    hubs.forEach((m,i)=>{m.rotation.y+=.01*w;if(i%2)m.rotation.z+=.008*w;m.position.y=pts[i>>1].y+Math.sin(t*1.5+i)*.15*w});
+    stars.rotation.y=t*.01*w;
+    warm.intensity=1.2+Math.sin(t*2)*.3*w;
+    renderer.render(scene,camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

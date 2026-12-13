@@ -1,0 +1,104 @@
+{
+  "data": {
+    "rows": 71800,
+    "from": "2022-01-01",
+    "to": "2026-11-30",
+    "crops": 5,
+    "markets": 8,
+    "source": "simulated (Agmarknet format)"
+  },
+  "price": {
+    "results": {
+      "Naive (yesterday)": {
+        "1-day": {
+          "MAE": 83.3,
+          "RMSE": 114.8,
+          "MAPE": 3.11
+        },
+        "7-day": {
+          "MAE": 155.3,
+          "RMSE": 210.5,
+          "MAPE": 5.8
+        }
+      },
+      "Moving average (7d)": {
+        "1-day": {
+          "MAE": 130.3,
+          "RMSE": 174.6,
+          "MAPE": 4.88
+        },
+        "7-day": {
+          "MAE": 171.0,
+          "RMSE": 229.6,
+          "MAPE": 6.41
+        }
+      },
+      "Linear Regression": {
+        "1-day": {
+          "MAE": 83.0,
+          "RMSE": 114.2,
+          "MAPE": 3.1
+        },
+        "7-day": {
+          "MAE": 150.3,
+          "RMSE": 204.4,
+          "MAPE": 5.62
+        }
+      },
+      "Random Forest": {
+        "1-day": {
+          "MAE": 83.3,
+          "RMSE": 114.4,
+          "MAPE": 3.1
+        },
+        "7-day": {
+          "MAE": 148.1,
+          "RMSE": 200.9,
+          "MAPE": 5.49
+        }
+      },
+      "Gradient Boosting": {
+        "1-day": {
+          "MAE": 83.3,
+          "RMSE": 114.3,
+          "MAPE": 3.1
+        },
+        "7-day": {
+          "MAE": 147.3,
+          "RMSE": 198.3,
+          "MAPE": 5.48
+        }
+      }
+    },
+    "best": "Gradient Boosting",
+    "test_days": 120,
+    "train_rows": 65800,
+    "test_rows": 4800
+  },
+  "demand": {
+    "results": {
+      "Seasonal naive (last year)": {
+        "MAE": 192.7,
+        "RMSE": 258.9,
+        "MAPE": 6.71
+      },
+      "Gradient Boosting": {
+        "MAE": 191.4,
+        "RMSE": 289.5,
+        "MAPE": 6.57
+      }
+    },
+    "best": "Gradient Boosting",
+    "test_months": 6
+  },
+  "spoilage": {
+    "results": {
+      "Gradient Boosting": {
+        "Accuracy": 0.951,
+        "F1": 0.939,
+        "ROC_AUC": 0.992
+      }
+    },
+    "samples": 20000
+  }
+}

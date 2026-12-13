@@ -1,0 +1,13 @@
+# Secrets and local data
+.env
+*.db
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Editor / OS / Word temp files
+.vscode/
+.claude/
+~$*
+Thumbs.db

@@ -1,0 +1,8 @@
+.env
+*.db
+__pycache__/
+Dockerfile
+.dockerignore
+deploy.ps1
+deploy_hf.py
+data/raw/

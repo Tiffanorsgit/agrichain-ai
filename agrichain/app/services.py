@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from data_gen import MARKETS
-from ml_core import forecast_many, shelf_life_hours, spoilage_features
+from data_gen import MARKETS, REAL
+from ml_core import forecast_many, seasonal_ratios, shelf_life_hours, spoilage_features
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -21,7 +21,6 @@ META = json.loads((MODELS / "meta.json").read_text())
 CROP_CODES, MARKET_CODES = META["crops"], META["markets"]
 METRICS = json.loads((MODELS / "metrics.json").read_text())
 PRICE_MODEL = joblib.load(MODELS / "price_model.joblib")
-DEMAND_MODEL = joblib.load(MODELS / "demand_model.joblib")
 SPOIL_MODEL = joblib.load(MODELS / "spoilage_model.joblib")
 
 DF = pd.read_csv(ROOT / "data" / "mandi_prices.csv", parse_dates=["Arrival_Date"])
@@ -101,34 +100,30 @@ def best_mandis(crop: str, origin: str, qty_qtl: float = 10) -> list:
 
 
 def demand_outlook(crop: str) -> dict:
+    """3-month seasonal price outlook per mandi, from how prices moved in the same months of past years."""
     check(crop)
     rows = []
     for m in MARKET_NAMES:
         g = SERIES[(crop, m)]
-        monthly = g.groupby(g.Arrival_Date.dt.to_period("M"))["Arrivals_Tonnes"].sum()
-        if not S_LAST_IS_MONTH_END:
-            monthly = monthly[monthly.index < monthly.index.max()]  # complete months only
-        hist = list(monthly.values)
-        last = monthly.index.max()
-        preds = []
-        for k in range(1, 4):
-            mon = (last + k).month
-            x = [[np.log1p(hist[-1]), np.log1p(hist[-2]), np.log1p(hist[-3]), np.log1p(hist[-12]),
-                  math.sin(2 * math.pi * mon / 12), math.cos(2 * math.pi * mon / 12), CROP_CODES[crop], MARKET_CODES[m]]]
-            v = float(np.expm1(DEMAND_MODEL.predict(pd.DataFrame(x, columns=["a1", "a2", "a3", "a12", "m_sin", "m_cos", "crop", "market"]))[0]))
-            preds.append(v)
-            hist.append(v)
-        last_year = float(monthly.iloc[-12 + 1:-12 + 4].sum()) if len(monthly) > 15 else sum(preds)
-        rows.append({"market": m, "months": [str(last + k) for k in range(1, 4)],
-                     "arrivals": [round(p) for p in preds], "vs_last_year_pct": round((sum(preds) / last_year - 1) * 100, 1)})
-    total_change = float(np.mean([r["vs_last_year_pct"] for r in rows]))
-    if total_change < -3:
-        signal = "Supply falling: demand pressure high, prices likely to rise"
-    elif total_change > 3:
-        signal = "Supply rising: prices may soften, sell early"
+        s = g.set_index("Arrival_Date")["Modal_Price"]
+        cur = float(s[s.index > LAST_DATE - pd.Timedelta(days=30)].mean())
+        ratios = seasonal_ratios(s, TODAY)
+        months = [str((TODAY + pd.DateOffset(months=k)).to_period("M")) for k in range(1, 4)]
+        prices = [round(cur * r) for r in ratios]
+        rows.append({"market": m, "months": months, "prices": prices, "current": round(cur),
+                     "vs_now_pct": round((np.mean(ratios) - 1) * 100, 1)})
+    change = float(np.mean([r["vs_now_pct"] for r in rows]))
+    if change > 5:
+        signal = "In past years prices rose over the next 3 months"
+    elif change < -5:
+        signal = "In past years prices fell over the next 3 months"
     else:
-        signal = "Supply stable: normal demand"
-    return {"crop": crop, "markets": rows, "change_pct": round(total_change, 1), "signal": signal}
+        signal = "In past years prices stayed fairly steady over the next 3 months"
+    return {"crop": crop, "markets": rows, "change_pct": round(change, 1), "signal": signal,
+            "basis": "Reference only: how prices moved in the same months of past years (real Agmarknet data). "
+                     "With about two years of history this pattern has not beaten a no-change estimate, "
+                     "so use the 14-day forecast for selling decisions." if REAL.exists() else
+                     "Reference only: how prices moved in the same months of past years."}
 
 
 def spoilage(crop: str, temp: float, humidity: float, hours: float) -> dict:
@@ -179,11 +174,15 @@ CROP_WORDS = {
     "Banana": ["banana", "vazhai", "வாழை", "केला", "kela"],
 }
 MARKET_WORDS = {
-    "Koyambedu": ["koyambedu", "chennai", "கோயம்பேடு", "சென்னை", "चेन्नई"], "Salem": ["salem", "சேலம்", "सेलम"],
+    "Chengalpattu": ["chengalpattu", "chengalpet", "chennai", "செங்கல்பட்டு", "சென்னை", "चेन्नई"],
+    "Krishnagiri": ["krishnagiri", "hosur", "கிருஷ்ணகிரி", "ஓசூர்", "होसुर"],
+    "Dindigul": ["dindigul", "oddanchatram", "palani", "திண்டுக்கல்", "ஒட்டன்சத்திரம்"],
+    "Koyambedu": ["koyambedu", "கோயம்பேடு"], "Oddanchatram": [], "Hosur": [],
+    "Salem": ["salem", "சேலம்", "सेलम"],
     "Erode": ["erode", "ஈரோடு"], "Coimbatore": ["coimbatore", "kovai", "கோவை", "கோயம்புத்தூர்", "कोयंबटूर"],
     "Madurai": ["madurai", "மதுரை", "मदुरै"], "Trichy": ["trichy", "tiruchirappalli", "திருச்சி"],
-    "Oddanchatram": ["oddanchatram", "ஒட்டன்சத்திரம்"], "Hosur": ["hosur", "ஓசூர்", "होसुर"],
 }
+MARKET_WORDS = {k: v for k, v in MARKET_WORDS.items() if k in MARKETS}  # only markets present in the data
 DAY_WORDS = [(7, ["next week", "week", "அடுத்த வாரம்", "வாரம்", "अगले हफ्ते", "हफ्ते"]),
              (1, ["tomorrow", "நாளை", "कल", "kal", "naalai"]), (0, ["today", "now", "இன்று", "आज", "aaj"])]
 BEST_WORDS = ["best", "where", "which market", "எங்கே", "எந்த", "कहाँ", "कहां", "kahan", "sell", "விற்க", "बेच"]
@@ -198,7 +197,7 @@ def _find(text, table, default=None):
     return default
 
 
-def chat(message: str, default_market: str = "Koyambedu") -> dict:
+def chat(message: str, default_market: str = "Salem") -> dict:
     t = message.lower()
     lang = "ta" if re.search("[஀-௿]", t) else "hi" if re.search("[ऀ-ॿ]", t) else "en"
     crop = _find(t, CROP_WORDS)
@@ -206,9 +205,9 @@ def chat(message: str, default_market: str = "Koyambedu") -> dict:
     day = next((d for d, words in DAY_WORDS if any(w in t for w in words)), 1)
     if not crop:
         return {"lang": lang, "reply": {
-            "en": "Ask me about tomato, onion, potato, brinjal or banana prices. Example: tomato price in Koyambedu tomorrow?",
-            "ta": "தக்காளி, வெங்காயம், உருளை, கத்தரி, வாழை விலை பற்றி கேளுங்கள். உதா: நாளை கோயம்பேடு தக்காளி விலை?",
-            "hi": "टमाटर, प्याज, आलू, बैंगन या केले के भाव पूछें। जैसे: कल कोयंबेडु में टमाटर का भाव?"}[lang]}
+            "en": "Ask me about tomato, onion, potato, brinjal or banana prices. Example: tomato price in Madurai tomorrow?",
+            "ta": "தக்காளி, வெங்காயம், உருளை, கத்தரி, வாழை விலை பற்றி கேளுங்கள். உதா: நாளை மதுரை தக்காளி விலை?",
+            "hi": "टमाटर, प्याज, आलू, बैंगन या केले के भाव पूछें। जैसे: कल मदुरै में टमाटर का भाव?"}[lang]}
     name = CROP_LOCAL.get(lang, {}).get(crop, crop.lower())
     if any(w in t for w in BEST_WORDS):
         top = best_mandis(crop, market)[0]

@@ -82,7 +82,7 @@ def build_context(message: str, market: str, role: str) -> str:
         lines.append(f"Best mandis to sell {c} from {mkt} (net of transport): "
                      + "; ".join(f"{b['market']} ₹{b['net_per_qtl']} net ({b['distance_km']:.0f} km, transport ₹{b['transport_per_qtl']})" for b in best))
         d = S.demand_outlook(c)
-        lines.append(f"{c} supply outlook (next 3 months): {d['signal']} (arrivals {d['change_pct']:+.1f}% vs last year).")
+        lines.append(f"{c} seasonal reference (not a forecast, weak with ~2 years of data): {d['signal']} ({d['change_pct']:+.1f}% vs the last 30 days).")
     if any(w in t for w in ["spoil", "rot", "storage", "temperature", "cold", "கெட்டு", "सड़"]):
         lines.append("Shelf life at 25°C/65% RH: Tomato 120 h, Brinjal 96 h, Banana 96 h, Onion 720 h, Potato 900 h; "
                      "every +10°C roughly halves it. Users can check exact risk in the Spoilage page.")
@@ -96,7 +96,8 @@ Rules:
 - Be short and practical: 2-5 sentences or a few bullets. Plain text, no markdown tables.
 - Prices are ₹ per quintal. Mention the advice (sell now / hold) when relevant.
 - You can also give general farming, post-harvest, storage and marketing tips.
-- The app has pages: Dashboard, Sell produce, Marketplace, Traceability (QR), Quality grading, Spoilage check, Demand outlook, Price alerts. Point users to them when useful."""
+- The app has pages: Dashboard, Sell produce, Marketplace, Traceability (QR), Quality grading, Spoilage check, Seasonal outlook, Price alerts. Point users to them when useful.
+- Prices are real Agmarknet daily prices (data.gov.in). Each mandi name is a district: the median of its Uzhavar Sandhai and APMC markets. Hosur is in Krishnagiri, Oddanchatram and Palani in Dindigul, Chennai suburbs in Chengalpattu."""
 
 
 def _gemini(model: str, system: str, msgs: list) -> str:

@@ -1,6 +1,7 @@
 """Agrichain AI web portal: FastAPI backend + static single-page frontend."""
 import hashlib
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
@@ -15,7 +16,8 @@ from app import ai as AI
 from app import services as S
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "agrichain.db"
+# AGRICHAIN_DB lets read-only hosts (e.g. Vercel) keep the database in a writable folder such as /tmp
+DB_PATH = Path(os.environ.get("AGRICHAIN_DB") or ROOT / "data" / "agrichain.db")
 ROLES = ("farmer", "buyer", "seller")
 STAGES = {  # stage: roles allowed to log it
     "Farm": ("farmer",), "Collection centre": ("farmer", "buyer"), "Wholesaler": ("buyer",),
@@ -194,6 +196,7 @@ def history(crop: str, market: str, days: int = 120):
     S.check(crop, market)
     s = S.SERIES[(crop, market)].tail(max(30, min(days, 400)))
     return {"dates": s["Arrival_Date"].dt.strftime("%Y-%m-%d").tolist(), "prices": s["Modal_Price"].tolist(),
+            "min": s["Min_Price"].tolist(), "max": s["Max_Price"].tolist(),
             "arrivals": s["Arrivals_Tonnes"].fillna(0).tolist()}
 
 
@@ -244,7 +247,7 @@ async def quality(crop: str = Form(...), image: UploadFile = File(...)):
 
 class Chat(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
-    market: str = "Koyambedu"
+    market: str = "Salem"
     history: list[dict] = []
 
 
@@ -255,7 +258,7 @@ def chat(body: Chat, x_user_id: str | None = Header(None)):
         with db() as con:
             u = con.execute("SELECT role FROM users WHERE id=?", (x_user_id,)).fetchone()
             role = u["role"] if u else role
-    market = body.market if body.market in S.MARKET_CODES else "Koyambedu"
+    market = body.market if body.market in S.MARKET_CODES else S.MARKET_NAMES[0]
     return AI.chat(body.message, market, role, body.history)
 
 

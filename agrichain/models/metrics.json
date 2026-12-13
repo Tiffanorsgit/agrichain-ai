@@ -1,95 +1,96 @@
 {
   "data": {
-    "rows": 71800,
-    "from": "2022-01-01",
-    "to": "2026-11-30",
+    "rows": 36152,
+    "from": "2024-06-18",
+    "to": "2026-12-12",
     "crops": 5,
     "markets": 8,
-    "source": "simulated (Agmarknet format)"
+    "source": "Real Agmarknet (data.gov.in)"
   },
   "price": {
     "results": {
       "Naive (yesterday)": {
         "1-day": {
-          "MAE": 83.3,
-          "RMSE": 114.8,
-          "MAPE": 3.11
+          "MAE": 291.7,
+          "RMSE": 523.6,
+          "MAPE": 6.68
         },
         "7-day": {
-          "MAE": 155.3,
-          "RMSE": 210.5,
-          "MAPE": 5.8
+          "MAE": 408.7,
+          "RMSE": 652.1,
+          "MAPE": 9.76
         }
       },
       "Moving average (7d)": {
         "1-day": {
-          "MAE": 130.3,
-          "RMSE": 174.6,
-          "MAPE": 4.88
+          "MAE": 356.0,
+          "RMSE": 537.5,
+          "MAPE": 8.48
         },
         "7-day": {
-          "MAE": 171.0,
-          "RMSE": 229.6,
-          "MAPE": 6.41
+          "MAE": 418.8,
+          "RMSE": 629.7,
+          "MAPE": 10.09
         }
       },
       "Linear Regression": {
         "1-day": {
-          "MAE": 83.0,
-          "RMSE": 114.2,
-          "MAPE": 3.1
+          "MAE": 292.9,
+          "RMSE": 478.6,
+          "MAPE": 6.78
         },
         "7-day": {
-          "MAE": 150.3,
-          "RMSE": 204.4,
-          "MAPE": 5.62
+          "MAE": 397.2,
+          "RMSE": 598.2,
+          "MAPE": 9.48
         }
       },
       "Random Forest": {
         "1-day": {
-          "MAE": 83.3,
-          "RMSE": 114.4,
-          "MAPE": 3.1
+          "MAE": 281.3,
+          "RMSE": 459.4,
+          "MAPE": 6.49
         },
         "7-day": {
-          "MAE": 148.1,
-          "RMSE": 200.9,
-          "MAPE": 5.49
+          "MAE": 398.1,
+          "RMSE": 603.1,
+          "MAPE": 9.37
         }
       },
       "Gradient Boosting": {
         "1-day": {
-          "MAE": 83.3,
-          "RMSE": 114.3,
-          "MAPE": 3.1
+          "MAE": 282.1,
+          "RMSE": 456.9,
+          "MAPE": 6.53
         },
         "7-day": {
-          "MAE": 147.3,
-          "RMSE": 198.3,
-          "MAPE": 5.48
+          "MAE": 396.8,
+          "RMSE": 601.7,
+          "MAPE": 9.41
         }
       }
     },
-    "best": "Gradient Boosting",
+    "best": "Linear Regression",
     "test_days": 120,
-    "train_rows": 65800,
+    "train_rows": 30152,
     "test_rows": 4800
   },
   "demand": {
     "results": {
-      "Seasonal naive (last year)": {
-        "MAE": 192.7,
-        "RMSE": 258.9,
-        "MAPE": 6.71
+      "No change (current price)": {
+        "MAE": 1036.4,
+        "RMSE": 1347.6,
+        "MAPE": 25.47
       },
-      "Gradient Boosting": {
-        "MAE": 191.4,
-        "RMSE": 289.5,
-        "MAPE": 6.57
+      "Seasonal pattern": {
+        "MAE": 1348.9,
+        "RMSE": 1934.6,
+        "MAPE": 41.38
       }
     },
-    "best": "Gradient Boosting",
-    "test_months": 6
+    "best": "No change (current price)",
+    "test_months": 6,
+    "points": 720
   },
   "spoilage": {
     "results": {

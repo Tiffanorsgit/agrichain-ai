@@ -17,13 +17,14 @@ from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 import data_gen
-from ml_core import (PRICE_FEATURES, forecast_many, price_training_frame, shelf_life_hours,
+from ml_core import (PRICE_FEATURES, forecast_many, price_training_frame, seasonal_ratios, shelf_life_hours,
                      spoilage_features)
 
 ROOT = Path(__file__).parent
 MODELS = ROOT / "models"
 MODELS.mkdir(exist_ok=True)
 TEST_DAYS = 120
+TEST_MONTHS = 6
 
 
 def scores(y, p):
@@ -82,39 +83,28 @@ def train_price(df, crop_codes, market_codes):
             "train_rows": int(len(tr)), "test_rows": int(len(te))}
 
 
-def demand_frame(df, crop_codes, market_codes):
-    m = (df.assign(month=pd.to_datetime(df.Arrival_Date).dt.to_period("M"))
-           .groupby(["Commodity", "Market", "month"])["Arrivals_Tonnes"].sum().reset_index())
-    m = m.sort_values(["Commodity", "Market", "month"])
-    g = m.groupby(["Commodity", "Market"])["Arrivals_Tonnes"]
-    for k in (1, 2, 3, 12):
-        m[f"a{k}"] = np.log1p(g.shift(k))
-    mo = m["month"].dt.month
-    m["m_sin"], m["m_cos"] = np.sin(2 * np.pi * mo / 12), np.cos(2 * np.pi * mo / 12)
-    m["crop"] = m.Commodity.map(crop_codes)
-    m["market"] = m.Market.map(market_codes)
-    m["target"] = np.log1p(m["Arrivals_Tonnes"])
-    return m
-
-
-DEMAND_FEATURES = ["a1", "a2", "a3", "a12", "m_sin", "m_cos", "crop", "market"]
-
-
-def train_demand(df, crop_codes, market_codes):
-    print("\n== Demand (arrivals) forecasting ==")
-    m = demand_frame(df, crop_codes, market_codes)
-    m = m[m["month"] < m["month"].max()].dropna()  # drop incomplete last month
-    cut = m["month"].max() - 6
-    tr, te = m[m.month <= cut], m[m.month > cut]
-    model = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, random_state=0)
-    model.fit(tr[DEMAND_FEATURES], tr["target"])
-    res = {"Seasonal naive (last year)": scores(te.Arrivals_Tonnes, np.expm1(te.a12)),
-           "Gradient Boosting": scores(te.Arrivals_Tonnes, np.expm1(model.predict(te[DEMAND_FEATURES])))}
+def train_outlook(df):
+    """Back-tests the 3-month seasonal price outlook against a 'no change' baseline."""
+    print("\n== Seasonal price outlook (3 months ahead) ==")
+    last = df.Arrival_Date.max()
+    last_full = (last + pd.Timedelta(days=1)).to_period("M") - 1  # last complete month
+    origins = [(last_full - 3 - i).to_timestamp(how="start") for i in range(TEST_MONTHS)]  # targets end by last_full
+    ys, naive, seas = [], [], []
+    for (crop, mkt), g in df.groupby(["Commodity", "Market"]):
+        s = g.set_index("Arrival_Date")["Modal_Price"].sort_index()
+        months = s.index.to_period("M")
+        for o in origins:
+            cur = s[(s.index >= o - pd.Timedelta(days=30)) & (s.index < o)].mean()
+            ratios = seasonal_ratios(s[s.index < o], o)
+            for k, r in enumerate(ratios, 1):
+                actual = s[months == (o + pd.DateOffset(months=k)).to_period("M")].mean()
+                if cur > 0 and actual > 0:
+                    ys.append(actual); naive.append(cur); seas.append(cur * r)
+    res = {"No change (current price)": scores(ys, naive), "Seasonal pattern": scores(ys, seas)}
     for k, v in res.items():
         print(f"{k:28s} {v}")
-    model.fit(m[DEMAND_FEATURES], m["target"])
-    joblib.dump(model, MODELS / "demand_model.joblib")
-    return {"results": res, "best": "Gradient Boosting", "test_months": 6}
+    best = min(res, key=lambda k: res[k]["MAPE"])
+    return {"results": res, "best": best, "test_months": TEST_MONTHS, "points": len(ys)}
 
 
 def train_spoilage(crop_codes):
@@ -146,9 +136,9 @@ def main():
     metrics = {
         "data": {"rows": int(len(df)), "from": str(df.Arrival_Date.min().date()),
                  "to": str(df.Arrival_Date.max().date()), "crops": len(crop_codes), "markets": len(market_codes),
-                 "source": "real Agmarknet" if data_gen.REAL.exists() else "simulated (Agmarknet format)"},
+                 "source": "Real Agmarknet (data.gov.in)" if data_gen.REAL.exists() else "Simulated (Agmarknet format)"},
         "price": train_price(df, crop_codes, market_codes),
-        "demand": train_demand(df, crop_codes, market_codes),
+        "demand": train_outlook(df),
         "spoilage": train_spoilage(crop_codes),
     }
     (MODELS / "metrics.json").write_text(json.dumps(metrics, indent=2))

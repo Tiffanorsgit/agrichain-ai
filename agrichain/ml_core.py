@@ -76,3 +76,24 @@ def shelf_life_hours(crop: str, temp: float, humidity: float) -> float:
     base = SHELF_HOURS.get(crop, 120)
     hum_factor = 1 - min(abs(humidity - 90), 50) / 100
     return base * 2 ** ((25 - temp) / 10) * hum_factor
+
+
+def seasonal_ratios(s: pd.Series, origin: pd.Timestamp, horizon: int = 3, years=(1, 2)) -> list:
+    """Expected price ratio for each of the next `horizon` months vs the last 30 days.
+
+    For each past year y the ratio is (mean price in month m+k, y years ago) / (mean price in the
+    30 days before origin, y years ago); the ratios of the available years are averaged. 1.0 when
+    there is no history. `s` is a daily price series indexed by date.
+    """
+    months = s.index.to_period("M")
+    out = []
+    for k in range(1, horizon + 1):
+        rs = []
+        for y in years:
+            then = origin - pd.DateOffset(years=y)
+            base = s[(s.index >= then - pd.Timedelta(days=30)) & (s.index < then)]
+            tgt = s[months == (then + pd.DateOffset(months=k)).to_period("M")]
+            if len(base) >= 25 and len(tgt) >= 25:  # only years with (nearly) full data in both windows
+                rs.append(tgt.mean() / base.mean())
+        out.append(float(np.mean(rs)) if rs else 1.0)
+    return out

@@ -7,6 +7,8 @@ const store = {get: k => { try { return localStorage.getItem(k); } catch { retur
 let ME = JSON.parse(store.get("agri_user") || "null");
 let META = null, charts = {}, pickedRole = null, chatHistory = [], RID = 0;
 const pref = {crop: store.get("agri_crop") || "Tomato", market: store.get("agri_mkt") || "Salem"};
+// a market saved from an older dataset may no longer exist: fall back to one that does
+function fixPref() { if (META && !META.markets.includes(pref.market)) { pref.market = META.markets.includes("Salem") ? "Salem" : META.markets[0]; savePref(); } }
 const savePref = () => { store.set("agri_crop", pref.crop); store.set("agri_mkt", pref.market); };
 
 /* ---------- icons (inline SVG, stroke style) ---------- */
@@ -83,7 +85,7 @@ $$(".role").forEach(b => b.onclick = () => {
 });
 async function doLogin(id, role) {
   try { ME = await post("/api/login", {user_id: id, role}); store.set("agri_user", JSON.stringify(ME)); chatHistory = [];
-    if (!META) META = await api("/api/meta");
+    if (!META) { META = await api("/api/meta"); fixPref(); }
     if (location.hash === "#dashboard") route(); else location.hash = "dashboard"; }
   catch (e) { $("#login-err").textContent = e.message; }
 }
@@ -103,12 +105,12 @@ const ALL = ["farmer", "buyer", "seller"];
 const VIEWS = {
   dashboard: ["Dashboard", "home", ALL, "Overview"], chat: ["Agri AI", "sparkle", ALL, "Overview"],
   sell: ["Sell produce", "basket", ["farmer"], "Trade"], market: ["Marketplace", "store", ["buyer", "seller"], "Trade"], batches: ["Traceability", "link", ALL, "Trade"],
-  demand: ["Demand outlook", "bars", ALL, "Insights"], alerts: ["Price alerts", "bell", ALL, "Insights"], models: ["Model performance", "cpu", ALL, "Insights"],
+  demand: ["Seasonal outlook", "bars", ALL, "Insights"], alerts: ["Price alerts", "bell", ALL, "Insights"], models: ["Model performance", "cpu", ALL, "Insights"],
   quality: ["Quality grading", "camera", ALL, "Tools"], spoilage: ["Spoilage check", "thermo", ALL, "Tools"],
 };
 const TAB_ORDER = ["dashboard", "sell", "market", "batches", "chat"];
 window.onhashchange = () => route();
-async function start() { if (!META) META = await api("/api/meta"); route(); }
+async function start() { if (!META) { META = await api("/api/meta"); fixPref(); } route(); }
 const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 
 function route() {
@@ -232,7 +234,7 @@ RENDER.dashboard = async () => {
       <div class="legend" style="border:0;margin:0;padding:0;gap:14px"><span><i style="background:#5eead4"></i>Actual</span><span><i style="background:#fbbf24"></i>Forecast</span></div></div><div class="chart"><canvas id="d-ins"></canvas></div></div>
     <div class="card"><h3><span class="hi c-mint">${ic("sparkle")}</span>Selling advice</h3><div class="sub">Expected value for 10 quintals</div><div class="big num" id="d-earn"></div><div class="muted small" id="d-adv"></div><div class="gauge" id="d-gauge"></div></div>
     <div class="card span2"><h3><span class="hi c-pink">${ic("truck")}</span>Top mandis to sell</h3><div class="sub">Net price after loading and transport, for 10 quintals</div><div class="tbl" id="d-top"></div></div>
-    <div class="card"><h3><span class="hi c-blue">${ic("bars")}</span>Arrivals vs price</h3><div class="sub">Weekly, last 6 weeks (indexed)</div><div class="chart sm"><canvas id="d-level"></canvas></div></div>
+    <div class="card"><h3><span class="hi c-blue">${ic("bars")}</span>Price range</h3><div class="sub">Weekly low and high quotes, last 6 weeks</div><div class="chart sm"><canvas id="d-level"></canvas></div></div>
     <div class="card"><h3><span class="hi c-violet">${ic("clock")}</span>This month vs last</h3><div class="sub">Daily modal price</div><div class="chart sm"><canvas id="d-month"></canvas></div><div class="legend" id="d-mleg"></div></div>
     <div class="card span2"><h3><span class="hi c-green">${ic("pin")}</span>All crops at <span id="d-mk"></span></h3><div class="sub">Today's modal price and 7-day change</div><div class="tbl" id="d-crops"></div></div>
   </div>`;
@@ -273,7 +275,7 @@ async function loadDash() {
     tile("coin", "c-amber", "#fbbf24", rs(f.current), "Today / quintal", `${sgn(wk)} from last week`, hist.prices.slice(-21)) +
     tile("trend", "c-mint", "#5eead4", rs(p7), "7-day forecast", `${sgn(ch)} expected`, f.forecast.prices) +
     tile("truck", "c-pink", "#f472b6", esc(top.market), "Best mandi", `${rs(top.net_per_qtl)} net / qtl`, netSeries) +
-    tile("box", "c-blue", "#60a5fa", sgn(dem.change_pct), "Supply vs last year", dem.change_pct < -3 ? "Prices may rise" : dem.change_pct > 3 ? "Prices may soften" : "Stable supply", hist.arrivals.slice(-21));
+    tile("box", "c-blue", "#60a5fa", sgn(dem.change_pct), "Past years, next 3 months", dem.change_pct > 5 ? "Prices rose then" : dem.change_pct < -5 ? "Prices fell then" : "Steady then", dem.markets.find(x => x.market === market)?.prices);
   $$("#d-tiles canvas.spark").forEach((cv, i) => charts["sp" + i] = spark(cv, cv.dataset.v.split(",").map(Number), cv.dataset.c));
 
   // price insights
@@ -310,19 +312,18 @@ async function loadDash() {
       <td><span class="pct ${pct >= 0 ? "c-green" : "c-red"}">${sgn(pct)}</span></td></tr>`;
   }).join("")}</tbody></table>`;
 
-  // weekly arrivals vs price
-  const weeks = [];
+  // weekly price range: average of the daily low and high quotes
+  const weeks = [], wavg = a => a.reduce((s, x) => s + x, 0) / a.length;
   for (let w = 6; w >= 1; w--) {
-    const a2 = hist.arrivals.slice(-w * 7, -(w - 1) * 7 || undefined), p = hist.prices.slice(-w * 7, -(w - 1) * 7 || undefined);
-    weeks.push({a: a2.reduce((s, x) => s + x, 0), p: p.reduce((s, x) => s + x, 0) / p.length});
+    const sl = arr => arr.slice(-w * 7, -(w - 1) * 7 || undefined);
+    weeks.push({lo: wavg(sl(hist.min)), hi: wavg(sl(hist.max))});
   }
-  const ma = Math.max(...weeks.map(w => w.a)), mp = Math.max(...weeks.map(w => w.p));
   charts.level = new Chart($("#d-level"), {type: "bar", data: {labels: weeks.map((_, i) => `W${i + 1}`), datasets: [
-    {label: "Arrivals", data: weeks.map(w => Math.round(w.a / ma * 100)), backgroundColor: "#60a5fa", borderRadius: 6, barPercentage: .55, categoryPercentage: .7},
-    {label: "Price", data: weeks.map(w => Math.round(w.p / mp * 100)), backgroundColor: "rgba(255,255,255,.14)", borderRadius: 6, barPercentage: .55, categoryPercentage: .7}]},
+    {label: "Low", data: weeks.map(w => Math.round(w.lo)), backgroundColor: "#60a5fa", borderRadius: 6, barPercentage: .55, categoryPercentage: .7},
+    {label: "High", data: weeks.map(w => Math.round(w.hi)), backgroundColor: "rgba(255,255,255,.14)", borderRadius: 6, barPercentage: .55, categoryPercentage: .7}]},
     options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom", labels: {boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "rectRounded"}},
-      tooltip: {callbacks: {label: c => `${c.dataset.label}: ${c.datasetIndex ? rs(weeks[c.dataIndex].p) : Math.round(weeks[c.dataIndex].a) + " t"}`}}},
-      scales: {x: {grid: {display: false}, border: {display: false}}, y: {display: false, max: 105}}}});
+      tooltip: {callbacks: {label: c => `${c.dataset.label}: ${rs(c.raw)}`}}},
+      scales: {x: {grid: {display: false}, border: {display: false}}, y: {display: false, beginAtZero: true}}}});
 
   // month comparison
   const byMonth = {};
@@ -502,21 +503,22 @@ async function loadAlerts() {
 window.delAlert = async id => { await api(`/api/alerts/${id}`, {method: "DELETE"}); toast("Alert deleted"); loadAlerts(); };
 
 RENDER.demand = async () => {
-  $("#view").innerHTML = head("Demand outlook", `${ic("bars")} Insights`, pickers("dm", false)) + `<div class="grid g2 anim" style="grid-template-columns:1.4fr 1fr">
-    <div class="card"><h3><span class="hi c-blue">${ic("bars")}</span>Expected arrivals</h3><div class="sub">Next 3 months, tonnes per mandi</div><div class="chart" style="height:320px"><canvas id="dm-chart"></canvas></div></div><div class="card" id="dm-res"><div class="sk" style="height:300px"></div></div></div>`;
+  $("#view").innerHTML = head("Seasonal outlook", `${ic("bars")} Insights`, pickers("dm", false)) + `<div class="grid g2 anim" style="grid-template-columns:1.4fr 1fr">
+    <div class="card"><h3><span class="hi c-blue">${ic("bars")}</span>Expected price by month</h3><div class="sub" id="dm-sub">Same months in past years applied to today’s price, ₹ per quintal</div><div class="chart" style="height:320px"><canvas id="dm-chart"></canvas></div></div><div class="card" id="dm-res"><div class="sk" style="height:300px"></div></div></div>`;
   bindPickers("dm", async () => {
     const d = await api(`/api/demand?crop=${pref.crop}`);
     if (!$("#dm-chart")) return;
     charts.dm?.destroy();
     charts.dm = new Chart($("#dm-chart"), {type: "bar", data: {labels: d.markets.map(m => m.market),
-      datasets: d.markets[0].months.map((mo, i) => ({label: mo, data: d.markets.map(m => m.arrivals[i]), backgroundColor: ["#5eead4", "#60a5fa", "#a78bfa"][i], borderRadius: 6, barPercentage: .8, categoryPercentage: .7}))},
+      datasets: d.markets[0].months.map((mo, i) => ({label: mo, data: d.markets.map(m => m.prices[i]), backgroundColor: ["#5eead4", "#60a5fa", "#a78bfa"][i], borderRadius: 6, barPercentage: .8, categoryPercentage: .7}))},
       options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom", labels: {boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "rectRounded"}}}, scales: {x: {grid: {display: false}}, y: {border: {display: false}}}}});
-    const c = d.change_pct < -3 ? "c-amber" : d.change_pct > 3 ? "c-blue" : "c-mint";
-    const mx = Math.max(...d.markets.map(m => Math.abs(m.vs_last_year_pct)), 1);
-    $("#dm-res").innerHTML = `<h3><span class="hi ${c}">${ic("trend")}</span>Market signal</h3><div class="sub">${esc(pref.crop)}, all mandis</div>
+    const c = d.change_pct < -5 ? "c-amber" : d.change_pct > 5 ? "c-blue" : "c-mint";
+    const mx = Math.max(...d.markets.map(m => Math.abs(m.vs_now_pct)), 1);
+    $("#dm-res").innerHTML = `<h3><span class="hi ${c}">${ic("trend")}</span>Market signal</h3><div class="sub">${esc(pref.crop)}, change vs last 30 days</div>
       <div class="big ${c} num">${sgn(d.change_pct)}</div><div style="font-weight:700;margin-bottom:14px">${esc(d.signal)}</div>
-      <table><tbody>${d.markets.map(m => `<tr><td>${esc(m.market)}</td><td style="width:45%"><div class="bar"><i style="width:${Math.abs(m.vs_last_year_pct) / mx * 100}%;background:${m.vs_last_year_pct < 0 ? "#fbbf24" : "#5eead4"}"></i></div></td>
-        <td class="num ${m.vs_last_year_pct < 0 ? "c-amber" : "c-mint"}" style="text-align:right;font-weight:700">${sgn(m.vs_last_year_pct)}</td></tr>`).join("")}</tbody></table>`;
+      <table><tbody>${d.markets.map(m => `<tr><td>${esc(m.market)}</td><td style="width:45%"><div class="bar"><i style="width:${Math.abs(m.vs_now_pct) / mx * 100}%;background:${m.vs_now_pct < 0 ? "#fbbf24" : "#5eead4"}"></i></div></td>
+        <td class="num ${m.vs_now_pct < 0 ? "c-amber" : "c-mint"}" style="text-align:right;font-weight:700">${sgn(m.vs_now_pct)}</td></tr>`).join("")}</tbody></table>
+      <div class="small muted" style="margin-top:12px">${esc(d.basis)}</div>`;
   });
 };
 
@@ -573,7 +575,7 @@ RENDER.models = async () => {
     <div class="grid g2" style="grid-template-columns:1.3fr 1fr"><div class="card"><h3><span class="hi c-amber">${ic("trend")}</span>Price forecasting</h3><div class="sub">Test set: last ${m.price.test_days} days, ${m.price.test_rows.toLocaleString("en-IN")} rows</div>${table(m.price.results, ["1-day MAPE", "7-day MAE", "7-day RMSE", "7-day MAPE"], best)}</div>
       <div class="card"><h3><span class="hi c-mint">${ic("bars")}</span>7-day MAPE by model</h3><div class="sub">Lower is better</div><div class="chart"><canvas id="m-chart"></canvas></div></div></div>
     <div class="grid g2">
-      <div class="card"><h3><span class="hi c-blue">${ic("box")}</span>Demand forecasting</h3><div class="sub">Monthly arrivals, last ${m.demand.test_months} months</div>${table(m.demand.results, ["MAE", "RMSE", "MAPE"], m.demand.best)}</div>
+      <div class="card"><h3><span class="hi c-blue">${ic("box")}</span>Seasonal outlook</h3><div class="sub">Monthly price 1–3 months ahead, ${m.demand.test_months} test origins (reference only)</div>${table(m.demand.results, ["MAE", "RMSE", "MAPE"], m.demand.best)}</div>
       <div class="card"><h3><span class="hi c-red">${ic("thermo")}</span>Spoilage classifier</h3><div class="sub">${m.spoilage.samples.toLocaleString("en-IN")} samples</div>${table(m.spoilage.results, ["Accuracy", "F1", "ROC_AUC"])}</div></div></div>`;
   const names = Object.keys(m.price.results);
   charts.m = new Chart($("#m-chart"), {type: "bar", data: {labels: names, datasets: [{data: names.map(n => m.price.results[n]["7-day"].MAPE),
@@ -583,4 +585,4 @@ RENDER.models = async () => {
 };
 
 if (ME || location.hash.startsWith("#trace/")) start().catch(() => logout());
-else { api("/api/meta").then(m => META = m).catch(() => {}); route(); }
+else { api("/api/meta").then(m => { META = m; fixPref(); }).catch(() => {}); route(); }
